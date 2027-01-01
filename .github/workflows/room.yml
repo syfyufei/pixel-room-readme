@@ -1,0 +1,51 @@
+name: Update room
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *" # every 15 minutes, away from the busy full hour
+  workflow_dispatch:
+
+permissions:
+  contents: write # only to push the two SVG files to the output branch
+
+concurrency:
+  group: room
+
+jobs:
+  room:
+    runs-on: ubuntu-24.04 # ships with Python 3.12
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Test
+        if: github.event_name != 'schedule'
+        run: python3 -m unittest
+
+      - name: Draw
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Optional secrets; empty when not set.
+          ROOM_HIDE_REPOS: ${{ secrets.ROOM_HIDE_REPOS }}
+          ROOM_HIDE_WORDS: ${{ secrets.ROOM_HIDE_WORDS }}
+        run: python3 -m pixel_room --out dist
+
+      - name: Publish to the output branch
+        run: |
+          if git ls-remote --exit-code --heads origin output; then
+            git fetch --depth=1 origin output
+            git worktree add -B output published FETCH_HEAD
+          else
+            git worktree add --orphan -b output published
+          fi
+          cp dist/*.svg published/
+          cd published
+          git add -- *.svg
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Update room"
+          git push origin output

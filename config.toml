@@ -1,0 +1,25 @@
+# Everything in this file is public once you push it.
+
+username = "syfyufei"
+
+# Text on the wooden sign. Empty = "<username>'s room".
+title = "Adrian's room"
+
+# Public repositories to leave out completely (languages and commits).
+# Use "name" or "owner/name". To keep the list itself private, use the
+# ROOM_HIDE_REPOS secret instead (see README).
+hide_repos = []
+
+# How many languages get a book on the shelf (1-12, largest first).
+max_languages = 12
+
+# Which files to draw: "both", "dark" or "light".
+theme = "both"
+
+# Who sleeps on the window seat: "corgi" or "cat".
+pet = "corgi"
+
+# Empty = decorative weather, not tied to any real place (recommended).
+# If you fill this in, the window shows the real weather of that city,
+# AND you are publishing the city name to everyone who opens this file.
+city = ""
